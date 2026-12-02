@@ -1,0 +1,48 @@
+# YAML file
+
+framework_effective_date: "2026-07-22"
+
+scoring_matrix:
+  green:
+    min_score: 25
+    max_score: 30
+    recommendation: "Recommend"
+  amber:
+    min_score: 18
+    max_score: 24
+    recommendation: "Recommend with mitigation"
+  red:
+    min_score: 0
+    max_score: 17
+    recommendation: "Recommend against award unless mitigated"
+  critical:
+    recommendation: "Escalate to TEC (Finance do not recommend to proceed)"
+
+thresholds:
+  current_ratio:
+    low_risk_min: 1.5       # > 1.5 -> 3 pts
+    med_risk_min: 1.0       # 1.0 - 1.5 -> 2 pts; < 1.0 -> 1 pt
+  debt_to_equity:
+    low_risk_max: 1.0       # < 1.0 -> 3 pts
+    med_risk_max: 2.0       # 1.0 - 2.0 -> 2 pts; > 2.0 -> 1 pt
+  interest_coverage:
+    low_risk_min: 4.0       # > 4x -> 3 pts
+    med_risk_min: 2.0       # 2x - 4x -> 2 pts; < 2x -> 1 pt
+
+audit_exemption:
+  max_revenue: 10000000     # S$10m
+  max_assets: 10000000      # S$10m
+  max_employees: 50
+  min_criteria_required: 2
+
+critical_indicators:
+  - "material uncertainty related to going concern"
+  - "adverse opinion"
+  - "disclaimer of opinion"
+  - "in liquidation"
+  - "receivership"
+  - "judicial management"
+  - "insolvency proceedings"
+  - "filed for bankruptcy"
+  - "default on significant borrowings"
+  - "debt restructuring"

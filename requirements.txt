@@ -1,0 +1,13 @@
+streamlit
+pymupdf
+pdfplumber
+pdf2image
+pytesseract
+openpyxl
+pandas
+numpy
+pyyaml
+scikit-learn
+sentence-transformers
+transformers
+torch
