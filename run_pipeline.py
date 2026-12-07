@@ -99,7 +99,7 @@ class HybridPDFProcessor:
                     # Scanned page -> 300 DPI OCR
                     page_modes.append({"page": idx + 1, "mode": "Scanned_OCR"})
                     imgs = convert_from_path(pdf_path, dpi=300, first_page=idx + 1, last_page=idx + 1)
-                    ocr_text = pytesseract.image_to_string(imgs[0], config="--psm 6")
+                    ocr_text = pytesseract.image_to_string(imgs[0], config="--oem 3 --psm 3")
                     pages_text.append(ocr_text)
                     pseudo_table = [
                         re.split(r"\s{2,}", line.strip())
@@ -118,6 +118,15 @@ class HybridPDFProcessor:
 # ==============================================================================
 # 3. THREE-MODEL NLP BENCHMARK & WINNER SELECTION ENGINE
 # ==============================================================================
+# ==============================================================================
+# HELPER: PRE-CLEAN FINANCIAL TEXT FOR TF-IDF
+# ==============================================================================
+def pre_clean_financial_text(text: str) -> str:
+    text = text.lower()
+    text = re.sub(r'\b(20\d{2}|19\d{2})\b', '', text) # Remove years
+    text = re.sub(r'[\d,.$%]+', '', text) # Remove metrics & currencies
+    return re.sub(r'\s+', ' ', text).strip()
+
 class NLPModelSelector:
     """Trains and evaluates 2 Classic NLP models (TF-IDF + Logistic Regression,
     TF-IDF + Linear SVM) and 1 Transformer model (DeBERTa Zero-Shot) on VFRAF
@@ -171,8 +180,8 @@ class NLPModelSelector:
         ])
 
         self.model_svm = Pipeline([
-            ("tfidf", TfidfVectorizer(ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
-            ("clf", LinearSVC(C=0.5, random_state=42, max_iter=5000, penalty="l2")),
+            ("tfidf", TfidfVectorizer(preprocessor=pre_clean_financial_text, ngram_range=(1, 2), sublinear_tf=True, min_df=1)),
+            ("clf", LinearSVC(C=0.1, random_state=42, max_iter=5000, penalty="l2")),
         ])
 
         self.transformer = hf_pipeline(
@@ -629,6 +638,9 @@ if __name__ == "__main__":
         if pdf_files:
             TARGET_PDF_PATH = pdf_files[0]
             print(f"Target path not found. Dynamically selected local PDF: {TARGET_PDF_PATH}")
+            # Dynamically extract clean Vendor Name from filename
+            clean_name = os.path.basename(TARGET_PDF_PATH).replace('.pdf', '').replace('consol_FS_', '').replace('_', ' ').strip().title()
+            TARGET_COMPANY_NAME = clean_name
         else:
             print(f"No PDF found. Executing pipeline using mocked/fallback mode.")
 
