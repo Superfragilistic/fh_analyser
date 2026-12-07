@@ -8,7 +8,7 @@ from run_pipeline import VFRAFFinancialAnalyser
 
 st.set_page_config(page_title="VFRAF Vendor Financial Analyser", layout="wide")
 
-st.title("💼 VFRAF Financial Risk Assessment Web App")
+st.title("💼 VFRAF - Vendor Financial Risk Assessment Framework Web App")
 st.markdown("""
 This web application allows analysts to upload a consolidated 3-year Financial Statement PDF
 of a target company, automatically parse and extract key metrics, score them against VFRAF rules,
